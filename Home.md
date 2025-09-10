@@ -1,5 +1,21 @@
 Welcome to the webform wiki!
 
+/etc/nginx/conf.d/webform.conf
+```
+server {
+    listen 80;
+    server_name _;
+
+    location / {
+        proxy_pass http://127.0.0.1:5000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+    }
+}
+```
+
 /etc/systemd/system/webform.service
 ```
 [Unit]

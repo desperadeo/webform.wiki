@@ -296,7 +296,13 @@ form.html
         <label class="block text-sm font-medium">IP Address</label>
         <input type="text" name="ip" required id="ip"
           class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
-        <p id="ip-error" class="text-red-500 text-sm mt-1 hidden">⚠️
+        <p id="ip-error" class="text-red-500 text-sm mt-1 hidden">⚠️ This IP address is already in use.</p>
+      </div>
+
+      <!-- CPU -->
+      <div>
+        <label class="block text-sm font-medium">CPU</label>
+        <select name="cpu" required
           class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
           <option value="2">2</option>
           <option value="4">4</option>
@@ -342,6 +348,21 @@ form.html
 
       <!-- OS Type -->
       <div>
+        <label class="block text-sm font-medium">Operating System</label>
+        <select name="os_type"
+          class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+          <option value="linux">Linux</option>
+          <option value="windows">Windows</option>
+        </select>
+      </div>
+
+      <!-- Submit -->
+      <div>
+        <input type="submit" value="Submit"
+          class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition transform hover:scale-[1.01]">
+      </div>
+    </form>
+  </div>
 
 <script>
 document.addEventListener("DOMContentLoaded", function () {

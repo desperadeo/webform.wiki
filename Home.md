@@ -78,9 +78,9 @@ def find_vm_recursively(entity, target_name):
 def check_vm_exists(vm_name):
     context = ssl._create_unverified_context()
     si = SmartConnect(
-        host="infra-vcsa1.lab-dcsr.unil.ch",
-        user="administrator@vsphere.lab-dcsr",
-        pwd="PouetPouet123!",
+        host="<VCENTER_FQDN>",
+        user="<VCENTER_USERNAME>",
+        pwd="<VCENTER_PASSWORD>",
         sslContext=context
     )
 
@@ -105,9 +105,9 @@ def is_ip_pingable(ip):
 def check_ip_exists_in_vsphere(ip_to_check):
     context = ssl._create_unverified_context()
     si = SmartConnect(
-        host="infra-vcsa1.lab-dcsr.unil.ch",
-        user="administrator@vsphere.lab-dcsr",
-        pwd="PouetPouet123!",
+        host="<VCENTER_FQDN>",
+        user="<VCENTER_USERNAME>",
+        pwd="<VCENTER_PASSWORD>",
         sslContext=context
     )
 

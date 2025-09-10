@@ -62,9 +62,9 @@ def find_vm_recursively(entity, target_name):
 def check_vm_exists(vm_name):
     context = ssl._create_unverified_context()
     si = SmartConnect(
-        host="<VCENTER_FQDN>",
-        user="<VCENTER_USERNAME>",
-        pwd="<VCENTER_PASSWORD>",
+        host="infra-vcsa1.lab-dcsr.unil.ch",
+        user="administrator@vsphere.lab-dcsr",
+        pwd="PouetPouet123!",
         sslContext=context
     )
 
@@ -79,7 +79,59 @@ def check_vm_exists(vm_name):
 def is_ip_pingable(ip):
     param = "-n" if platform.system().lower() == "windows" else "-c"
     try:
+        result = subprocess.run(["ping", param, "1", ip],
+                                stdout=subprocess.DEVNULL,
+                                stderr=subprocess.DEVNULL)
+        return result.returncode == 0
+    except Exception:
+        return False
 
+def check_ip_exists_in_vsphere(ip_to_check):
+    context = ssl._create_unverified_context()
+    si = SmartConnect(
+        host="infra-vcsa1.lab-dcsr.unil.ch",
+        user="administrator@vsphere.lab-dcsr",
+        pwd="PouetPouet123!",
+        sslContext=context
+    )
+
+    content = si.RetrieveContent()
+    container = content.viewManager.CreateContainerView(
+        content.rootFolder, [vim.VirtualMachine], True
+    )
+    for vm in container.view:
+        try:
+            if vm.guest and vm.guest.net:
+                for net in vm.guest.net:
+                    if hasattr(net, 'ipConfig') and net.ipConfig and net.ipConfig.ipAddress:
+                        for addr in net.ipConfig.ipAddress:
+                            if addr.ipAddress == ip_to_check:
+                                Disconnect(si)
+                                return True
+                    elif net.ipAddress:  # fallback for older vSphere / tools
+                        if ip_to_check in net.ipAddress:
+                            Disconnect(si)
+                            return True
+        except Exception as e:
+            continue
+
+    Disconnect(si)
+    return False
+#-------
+
+@app.route('/')
+def index():
+    return render_template('form.html')
+
+@app.route('/check-vm', methods=['GET'])
+def check_vm():
+    hostname = request.args.get('hostname')
+    if not hostname:
+        return {"exists": False}, 400
+    exists = check_vm_exists(hostname)
+    return {"exists": exists}, 200
+
+@app.route('/check-ip', methods=['GET'])
 def check_ip():
     ip = request.args.get('ip')
     if not ip:
@@ -158,7 +210,7 @@ def submit():
     try:
         subprocess.run([
             "/usr/bin/scp", file_path,
-            f"{JENKINS_USER}@{JENKINS_SERVER}:{JENKINS_DESTINATION}/{vm_name}.tfvars.json"
+            f"{JENKINS_USER}@10.128.14.196:{JENKINS_DESTINATION}/{vm_name}.tfvars.json"
         ], check=True)
         flash("Fichier copié sur le serveur Jenkins.")
     except subprocess.CalledProcessError as e:

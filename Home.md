@@ -1,5 +1,23 @@
 Welcome to the webform wiki!
 
+/etc/systemd/system/webform.service
+```
+[Unit]
+Description=Flask App - VM Creation Form
+After=network.target
+
+[Service]
+User=root
+WorkingDirectory=/opt/webform
+Environment="PATH=/opt/webform/venv/bin"
+ExecStart=/opt/webform/pouet/bin/python3.13 app.py
+
+Restart=always
+
+[Install]
+WantedBy=multi-user.target
+```
+
 app.py
 ```
 from flask import Flask, render_template, request, redirect, url_for, flash
